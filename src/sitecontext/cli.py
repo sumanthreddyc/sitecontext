@@ -84,6 +84,25 @@ def cmd_check(a) -> int:
     return 0
 
 
+def cmd_earth(a) -> int:
+    from .earth import export
+
+    st = export(
+        Site.load(a.site),
+        a.model,
+        out=a.output,
+        with_context=a.with_context,
+        nudge=not a.no_nudge,
+        name=a.name,
+    )
+    print(
+        f"wrote {st['file']} ({st['MB']} MB): {st['lat']:.7f}, {st['lon']:.7f}, heading {st['heading_deg']} deg, "
+        f"altitude {st['altitude_m']} m {st['altitude_mode']}"
+    )
+    print("open it in Google Earth Pro (File > Open) and untick Layers > 3D Buildings")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="sitecontext",
@@ -133,6 +152,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("-o", "--output", default="check.png", help="image file in the site folder")
     s.add_argument("--extent", type=float, help="half-width of the plot in metres (default: the radius)")
     s.set_defaults(func=cmd_check)
+
+    s = sub.add_parser("earth", help="export the model (and context) as a KMZ for Google Earth Pro")
+    s.add_argument("site", nargs="?", default=".")
+    s.add_argument("-m", "--model", help="your model as a .glb in the model frame (metres)")
+    s.add_argument("-o", "--output", help="output .kmz path (default <site>/site.kmz)")
+    s.add_argument("--name", help="document name in Google Earth")
+    s.add_argument("--with-context", action="store_true", help="also include context.glb (hidden on open)")
+    s.add_argument("--no-nudge", action="store_true", help="place by the parcel fit only, no imagery offset")
+    s.set_defaults(func=cmd_earth)
     return p
 
 
