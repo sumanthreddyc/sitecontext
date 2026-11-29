@@ -105,7 +105,7 @@ def load(site: Site, frame: Frame) -> list[Parcel]:
     for f in json.loads(p.read_text()).get("features", []):
         a = f.get("attributes") or {}
         addr = " ".join(str(a.get(k) or "").strip() for k in src["address_fields"]).strip()
-        addr = " ".join(addr.split()).title()
+        addr = " ".join(w for w in addr.split() if w != "0").title()  # public parcels carry house number 0
         rings = (f.get("geometry") or {}).get("rings") or []
         if not rings:
             continue
@@ -131,7 +131,11 @@ def lot_polygon(site: Site, parcels: list[Parcel]) -> Polygon | None:
     return unary_union(shapes)
 
 
-def parcel_at(parcels: list[Parcel], e: float = 0.0, n: float = 0.0) -> Parcel | None:
+def parcel_at(parcels: list[Parcel], e: float = 0.0, n: float = 0.0, within_m: float = 15.0) -> Parcel | None:
+    """the parcel containing (e, n), else the nearest within ``within_m`` (geocoded points often fall in the street)"""
     pt = Point(e, n)
     hits = [p for p in parcels if p.polygon.contains(pt)]
-    return min(hits, key=lambda p: p.polygon.area) if hits else None
+    if hits:
+        return min(hits, key=lambda p: p.polygon.area)
+    near = [p for p in parcels if p.polygon.distance(pt) <= within_m]
+    return min(near, key=lambda p: p.polygon.distance(pt)) if near else None

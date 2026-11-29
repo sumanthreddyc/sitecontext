@@ -63,6 +63,20 @@ def cmd_register(a) -> int:
     return 0
 
 
+def cmd_build(a) -> int:
+    from .context import build
+
+    info = build(Site.load(a.site), out=a.output, cut_lot=a.cut_lot)
+    g = info["glb"]
+    print(
+        f"wrote {info['file']}: {info['buildings']} buildings, {info['destroyed_building_pads']} destroyed-building pads, "
+        f"{info['roads']} roads, {g['triangles']:,} triangles"
+    )
+    if not info["registered"]:
+        print("note: not registered - the context is in local east/north metres about the site center")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="sitecontext",
@@ -98,6 +112,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--anchor", required=True, help="x,y of a model point (model.units)")
     s.add_argument("--at", required=True, help="lat,lon of that point")
     s.set_defaults(func=cmd_register)
+
+    s = sub.add_parser("build", help="build the 3D context (context.glb + context.json)")
+    s.add_argument("site", nargs="?", default=".")
+    s.add_argument("-o", "--output", help="output file name in the site folder (default context.glb)")
+    s.add_argument(
+        "--cut-lot", action="store_true", help="leave the lot parcel empty (your model brings its own site)"
+    )
+    s.set_defaults(func=cmd_build)
     return p
 
 
