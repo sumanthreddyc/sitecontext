@@ -31,6 +31,38 @@ def cmd_fetch(a) -> int:
     return 0
 
 
+def cmd_fit(a) -> int:
+    from .fit import WARN_RESIDUAL_M, fit, worst_residual
+
+    reg = fit(Site.load(a.site), hint=a.hint, window=a.window)
+    print(f"model +Y bearing {reg['north_bearing_deg']:.3f} deg, anchor {reg['anchor_latlon']}")
+    for r in reg["residuals"]:
+        print(f"  line {r['line']}: median {r['median_m']:.3f} m, max {r['max_m']:.3f} m")
+    if reg.get("next_best_bearing_deg") is not None:
+        print(
+            f"  next best bearing {reg['next_best_bearing_deg']} deg (a close score there = ambiguous input)"
+        )
+    if worst_residual(reg) > WARN_RESIDUAL_M:
+        print(
+            f"WARNING: a line sits more than {WARN_RESIDUAL_M} m off the parcel - check it before using this fit"
+        )
+        return 1
+    return 0
+
+
+def cmd_register(a) -> int:
+    from .fit import register
+
+    reg = register(
+        Site.load(a.site),
+        a.bearing,
+        [float(v) for v in a.anchor.split(",")],
+        [float(v) for v in a.at.split(",")],
+    )
+    print(f"registered: model +Y bearing {reg['north_bearing_deg']} deg, anchor {reg['anchor_latlon']}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="sitecontext",
@@ -53,6 +85,19 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("site", nargs="?", default=".")
     s.add_argument("--refresh", action="store_true", help="download again even if files exist")
     s.set_defaults(func=cmd_fetch)
+
+    s = sub.add_parser("fit", help="register the model to the lot parcel from its property lines")
+    s.add_argument("site", nargs="?", default=".")
+    s.add_argument("--hint", type=float, help="approximate bearing of model +Y (deg), to limit the search")
+    s.add_argument("--window", type=float, default=30.0, help="search +/- this around --hint (deg)")
+    s.set_defaults(func=cmd_fit)
+
+    s = sub.add_parser("register", help="register the model by hand (bearing + one known point)")
+    s.add_argument("site", nargs="?", default=".")
+    s.add_argument("--bearing", type=float, required=True, help="compass bearing of model +Y (deg)")
+    s.add_argument("--anchor", required=True, help="x,y of a model point (model.units)")
+    s.add_argument("--at", required=True, help="lat,lon of that point")
+    s.set_defaults(func=cmd_register)
     return p
 
 
