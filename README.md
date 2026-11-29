@@ -7,7 +7,7 @@ and the terrain from USGS, then builds a 3D context model as glTF. If you have a
 onto its lot from the property lines, so the context lands in your model's own coordinates. It can also place the
 model in Google Earth Pro at the right position, height and heading.
 
-![Pacific Palisades, 250 m around the public library: standing buildings in white, buildings destroyed in the January 2025 fire (as mapped in OpenStreetMap) in orange, on USGS terrain](docs/img/palisades-orbit.gif)
+![Pacific Palisades, 250 m around the public library: standing buildings in white, buildings destroyed in the January 2025 fire (as mapped in OpenStreetMap) in orange, on USGS terrain](https://raw.githubusercontent.com/sumanthreddyc/sitecontext/main/docs/img/palisades-orbit.gif)
 
 <sub>250 m around the Palisades Branch Library, Los Angeles. White: standing buildings. Orange: buildings destroyed in the
 January 2025 Palisades fire, as tagged in OpenStreetMap. Built in about a second from open data, rendered with the
@@ -29,12 +29,12 @@ coordinates as your model. That is what this tool builds.
 | `site.kmz` | Your model (and optionally the context) placed in Google Earth Pro at the correct latitude, longitude, altitude and heading. |
 | `context.json` | Counts, the datum, and the offset between OSM and the parcels. |
 
-<p align="center"><img src="docs/img/palisades-3d.jpg" width="49%"> <img src="docs/img/palisades-check.jpg" width="40%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sumanthreddyc/sitecontext/main/docs/img/palisades-3d.jpg" width="49%"> <img src="https://raw.githubusercontent.com/sumanthreddyc/sitecontext/main/docs/img/palisades-check.jpg" width="40%"></p>
 
 ## Install
 
 ```bash
-pip install "sitecontext[all] @ git+https://github.com/sumanthreddyc/sitecontext"
+pip install "sitecontext[all]"
 ```
 
 Python 3.10+. The core needs only `numpy` and `shapely`. The extras add `scipy` (lot fitting), `pillow` (terrain) and
@@ -125,7 +125,7 @@ Parcels come from any ArcGIS REST layer; most US counties publish one. Find the 
 "parcels": {"url": "https://.../MapServer/0/query", "id_field": "APN", "address_fields": ["SITUS_ADDR"], "lot_id": "..."}
 ```
 
-Pull requests adding verified presets are welcome (see [CONTRIBUTING](CONTRIBUTING.md)). Without parcels everything
+Pull requests adding verified presets are welcome (see [CONTRIBUTING](https://github.com/sumanthreddyc/sitecontext/blob/main/CONTRIBUTING.md)). Without parcels everything
 except `fit` still works.
 
 ## Limitations
@@ -160,9 +160,9 @@ names. When you share outputs, credit the sources:
 
 ## Contributing
 
-Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). If you use sitecontext on a real
+Issues and pull requests are welcome; see [CONTRIBUTING.md](https://github.com/sumanthreddyc/sitecontext/blob/main/CONTRIBUTING.md). If you use sitecontext on a real
 project, I'd like to hear how it went.
 
 ## License
 
-[MIT](LICENSE) © Sumanth Reddy Challaram
+[MIT](https://github.com/sumanthreddyc/sitecontext/blob/main/LICENSE) © Sumanth Reddy Challaram
