@@ -220,7 +220,12 @@ class Builder:
             ) * v
 
         ce, cn = E[:-1, :-1] + STEP_M / 2, N[:-1, :-1] + STEP_M / 2
-        keep = np.hypot(ce - self.center[0], cn - self.center[1]) <= self.R
+        # cells wholly inside the radius, and the ring of cells the circle crosses (clipped exactly)
+        corner_r = np.hypot(E - self.center[0], N - self.center[1])
+        rmax = np.maximum.reduce([corner_r[:-1, :-1], corner_r[1:, :-1], corner_r[:-1, 1:], corner_r[1:, 1:]])
+        rmin = np.minimum.reduce([corner_r[:-1, :-1], corner_r[1:, :-1], corner_r[:-1, 1:], corner_r[1:, 1:]])
+        on_rim = (rmin < self.R) & (rmax > self.R)
+        keep = (rmax <= self.R) | on_rim
         is_scrub = shapely.contains_xy(scrub, ce, cn) if not scrub.is_empty else np.zeros_like(keep)
         cut_edge = np.zeros_like(keep)
         in_cut = np.zeros_like(keep)
@@ -242,9 +247,13 @@ class Builder:
         clipped = 0
         for i, j in zip(*np.nonzero(keep & ~in_cut)):
             m = "scrub" if is_scrub[i, j] else "terrain"
-            if cut_edge[i, j]:
-                clipped += 1
-                rest = box(E[i, j], N[i, j], E[i + 1, j + 1], N[i + 1, j + 1]).difference(self.cut)
+            if cut_edge[i, j] or on_rim[i, j]:
+                clipped += bool(cut_edge[i, j])
+                rest = box(E[i, j], N[i, j], E[i + 1, j + 1], N[i + 1, j + 1])
+                if on_rim[i, j]:
+                    rest = rest.intersection(self.limit)
+                if cut_edge[i, j]:
+                    rest = rest.difference(self.cut)
                 for q in _triangles(rest):
                     b = len(V[m])
                     V[m] += [(e, n, zcell(i, j, e, n)) for e, n in q]
