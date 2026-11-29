@@ -72,3 +72,13 @@ def test_sloped_terrain_and_road_profile(demo_site, sloped_dem):
 def test_cli_build(demo_site, capsys):
     assert main(["build", str(demo_site.root)]) == 0
     assert "1 buildings" in capsys.readouterr().out
+
+
+def test_check_plot(demo_site):
+    import pytest
+
+    pytest.importorskip("matplotlib")
+    build(demo_site)
+    assert main(["check", str(demo_site.root)]) == 0
+    png = demo_site.path("check.png").read_bytes()
+    assert png[:8] == b"\x89PNG\r\n\x1a\n" and len(png) > 10_000

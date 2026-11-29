@@ -77,6 +77,13 @@ def cmd_build(a) -> int:
     return 0
 
 
+def cmd_check(a) -> int:
+    from .check import plot
+
+    print("wrote", plot(Site.load(a.site), out=a.output, extent_m=a.extent))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="sitecontext",
@@ -120,6 +127,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--cut-lot", action="store_true", help="leave the lot parcel empty (your model brings its own site)"
     )
     s.set_defaults(func=cmd_build)
+
+    s = sub.add_parser("check", help="top-down check plot of the context, parcels and model inputs")
+    s.add_argument("site", nargs="?", default=".")
+    s.add_argument("-o", "--output", default="check.png", help="image file in the site folder")
+    s.add_argument("--extent", type=float, help="half-width of the plot in metres (default: the radius)")
+    s.set_defaults(func=cmd_check)
     return p
 
 
