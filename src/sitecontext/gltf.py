@@ -13,17 +13,33 @@ from pathlib import Path
 
 import numpy as np
 
-# name -> (base colour RGBA, roughness)
-MATERIALS: dict[str, tuple[tuple[float, float, float, float], float]] = {
-    "terrain": ((0.55, 0.52, 0.42, 1.0), 1.0),
-    "scrub": ((0.42, 0.47, 0.30, 1.0), 1.0),
-    "asphalt": ((0.23, 0.23, 0.24, 1.0), 0.9),
-    "paving": ((0.62, 0.61, 0.58, 1.0), 0.9),
-    "dirt": ((0.58, 0.47, 0.33, 1.0), 1.0),
-    "building": ((0.86, 0.85, 0.82, 1.0), 0.8),
-    "destroyed": ((0.66, 0.55, 0.42, 1.0), 1.0),
-    "lot": ((0.20, 0.60, 0.32, 1.0), 1.0),
+# name -> (sRGB colour, alpha, roughness); glTF stores linear colour, converted on write
+MATERIALS: dict[str, tuple[str, float, float]] = {
+    "terrain": ("#c9bfa5", 1.0, 1.0),
+    "scrub": ("#9aa77a", 1.0, 1.0),
+    "asphalt": ("#4b4c50", 1.0, 0.9),
+    "paving": ("#b4b1aa", 1.0, 0.9),
+    "dirt": ("#a88964", 1.0, 1.0),
+    "building": ("#eeebe4", 1.0, 0.8),
+    "destroyed": ("#cf8a4c", 1.0, 1.0),
+    "lot": ("#3f9f5a", 1.0, 1.0),
 }
+
+
+def srgb_to_linear(c: float) -> float:
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def linear_to_srgb(c: float) -> float:
+    return c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
+def hex_rgba(h: str, alpha: float = 1.0) -> tuple[float, float, float, float]:
+    """'#rrggbb' -> linear RGBA (for glTF baseColorFactor)"""
+    h = h.lstrip("#")
+    r, g, b = (srgb_to_linear(int(h[i : i + 2], 16) / 255) for i in (0, 2, 4))
+    return (round(r, 4), round(g, 4), round(b, 4), alpha)
+
 
 _FLOAT, _UINT32 = 5126, 5125
 _COMPONENT = {
@@ -72,7 +88,8 @@ def write_glb(path: str | Path, meshes: list[Mesh], generator: str = "sitecontex
         "buffers": [],
     }
     for name in used:
-        rgba, rough = MATERIALS.get(name, ((0.8, 0.8, 0.8, 1.0), 0.9))
+        colour, alpha, rough = MATERIALS.get(name, ("#cccccc", 1.0, 0.9))
+        rgba = hex_rgba(colour, alpha)
         m = {
             "name": name,
             "pbrMetallicRoughness": {

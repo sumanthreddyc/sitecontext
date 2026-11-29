@@ -30,7 +30,7 @@ import numpy as np
 
 from .config import Site, SiteError
 from .geo import Frame
-from .gltf import Mesh, read_glb
+from .gltf import Mesh, linear_to_srgb, read_glb
 
 MAX_VERTS = 60000
 
@@ -38,7 +38,8 @@ MAX_VERTS = 60000
 def _merge_by_colour(meshes: list[Mesh]) -> list[tuple[str, tuple, np.ndarray, np.ndarray]]:
     groups: dict = {}
     for m in meshes:
-        rgba = tuple(round(float(c), 3) for c in (m.rgba or (0.8, 0.8, 0.8, 1.0)))
+        lin = m.rgba or (0.6, 0.6, 0.6, 1.0)  # glTF colours are linear; COLLADA viewers expect sRGB
+        rgba = (*(round(linear_to_srgb(float(c)), 3) for c in lin[:3]), round(float(lin[3]), 3))
         groups.setdefault((m.material, rgba), []).append(m)
     out = []
     for (name, rgba), ms in groups.items():
