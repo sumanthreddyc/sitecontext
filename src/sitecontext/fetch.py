@@ -152,11 +152,21 @@ def fetch(site: Site, refresh: bool = False) -> dict:
         {"center": list(center), "radius_m": site.radius_m, "bbox": bb, "fetched": time.strftime("%Y-%m-%d")}
     )
 
+    from . import parcels
+
     if refresh or not (data / "osm.xml").exists():
         body, src = fetch_osm(bb)
         (data / "osm.xml").write_bytes(body)
         meta["osm_source"] = src
         log(f"osm {len(body) / 1e6:.1f} MB from {src}")
+
+    if cfg.get("parcels"):
+        parcels.fetch_parcels(site, bb, meta, refresh=refresh)
+        if not site.lot_parcel_id:
+            hit = parcels.parcel_at(parcels.load(site, Frame(center)))
+            if hit:
+                log(f"the address falls in parcel {hit.id} ({hit.address or 'no situs address'}) -")
+                log("  check it is the site, then set parcels.lot_id in site.json")
 
     flat = cfg.get("terrain") == "flat"
     if not flat and (refresh or not (data / "dem.tif").exists()):

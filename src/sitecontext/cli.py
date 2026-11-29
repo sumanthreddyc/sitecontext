@@ -15,6 +15,10 @@ def cmd_init(a) -> int:
         cfg["center"] = [float(v) for v in a.center.split(",")]
     if a.flat:
         cfg["terrain"] = "flat"
+    if a.parcels or a.lot:
+        cfg["parcels"] = {"source": a.parcels or "la-county"}
+        if a.lot:
+            cfg["parcels"]["lot_id"] = a.lot
     Site.create(a.site, **cfg)
     print(f"wrote {a.site}/site.json - next: sitecontext fetch {a.site}")
     return 0
@@ -41,6 +45,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--center", help="lat,lon instead of geocoding")
     s.add_argument("--radius", type=float, default=300.0, help="context radius in metres (default 300)")
     s.add_argument("--flat", action="store_true", help="no terrain download (outside the US)")
+    s.add_argument("--parcels", help="parcel source preset (e.g. la-county); other counties: edit site.json")
+    s.add_argument("--lot", help="parcel id of the site itself")
     s.set_defaults(func=cmd_init)
 
     s = sub.add_parser("fetch", help="download OSM, parcels, terrain and geoid data")
