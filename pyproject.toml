@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sitecontext"
+dynamic = ["version"]
+description = "3D site context for any building model from an address: OpenStreetMap roads and buildings, county parcels and USGS terrain, registered to the lot and exported to glTF and Google Earth."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Sumanth Reddy Challaram" }]
+keywords = ["aec", "bim", "gis", "openstreetmap", "gltf", "kml", "google-earth", "site-analysis", "parcels", "terrain"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
+dependencies = [
+    "numpy>=1.24",
+    "shapely>=2.1",
+]
+
+[project.optional-dependencies]
+fit = ["scipy>=1.10"]
+terrain = ["pillow>=10"]
+plot = ["matplotlib>=3.7"]
+all = ["scipy>=1.10", "pillow>=10", "matplotlib>=3.7"]
+dev = ["scipy>=1.10", "pillow>=10", "matplotlib>=3.7", "pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+sitecontext = "sitecontext.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/sumanthreddyc/sitecontext"
+Issues = "https://github.com/sumanthreddyc/sitecontext/issues"
+
+[tool.hatch.version]
+path = "src/sitecontext/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sitecontext"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
